@@ -4,7 +4,7 @@
 
 PyTorch package: a count VAE with optional Momentum Contrast and optional Neural ODE heads for single-cell embeddings.
 
-GitHub Pages (https://peterponyu.github.io/MoCoO/) is a package index for this repository. It is not a journal article and does not host results.
+The page https://peterponyu.github.io/MoCoO/ shows how the package works, how to install it and what comes out. It is plain HTML in `docs/`. There is no article yet, and the page has no results.
 
 ---
 

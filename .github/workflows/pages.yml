@@ -39,12 +39,49 @@ jobs:
             exit 1
           fi
           python3 - <<'PY'
+          # The page describes the software and has no results: no scores, no figures except its own drawing.
+          import re
           from pathlib import Path
           root = Path("docs")
           html = list(root.rglob("*.html"))
           assert html, "no html"
-          print(f"ok {len(html)} html files")
+          for address in ("results", "methods", "evidence", "claims"):
+              assert (root / address / "index.html").is_file(), f"address of the earlier page is missing: {address}/"
+          if (root / "figures").exists():
+              raise SystemExit("docs/figures present")
+          own_pictures = {root / "mark.svg", root / "og.png"}  # the sign and the preview picture, drawn for the page
+          results = [
+              re.compile(r"\b0\.[1-9]\d{2}\b"),  # a score with three decimals
+              re.compile(r"\b(i?LISI|kBET)\b"),
+              re.compile(r"\bFig(ure|\.)?\s*\d", re.I),
+              re.compile(r"\bTables?\s+[IVXL\d]+\b"),
+              re.compile(r"\bF\d\d_"),
+          ]
+          for path in root.rglob("*"):
+              if path.is_dir():
+                  continue
+              if path.suffix.lower() in {".png", ".pdf", ".svg", ".jpg", ".jpeg", ".webp"} and path not in own_pictures:
+                  raise SystemExit(f"picture that does not belong to the page: {path}")
+              if path.suffix.lower() not in {".html", ".txt"}:
+                  continue
+              text = path.read_text(encoding="utf-8", errors="replace")
+              for rx in results:
+                  if rx.search(text):
+                      raise SystemExit(f"{rx.pattern} in {path}")
+          print(f"ok {len(html)} html files, no results on the page")
           PY
+      - name: Get the earlier version of the site (December 2026)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: github.event_name != 'pull_request'
+        with:
+          ref: earlier-site
+          path: earlier-site
+          persist-credentials: false
+
+      - name: Put it under earlier/
+        if: github.event_name != 'pull_request'
+        run: rm -rf earlier-site/.git && mv earlier-site docs/earlier
+
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3

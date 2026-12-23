@@ -1,13 +1,11 @@
-# Package-index site source
+# Source of the earlier page
 
-Next.js App Router static export for this repository's GitHub Pages page.
+This Next.js app made the GitHub Pages site of this repository until December 2026. The present page is plain HTML, CSS and JavaScript in `../docs/`; nothing here is needed for it.
 
-The export is a code index for the mocoo package. It is not a journal article and must not ship unpublished figures, scores, or a results gallery.
-
-From this directory:
+To look at the earlier page:
 
 ```bash
 npm ci
-npm run build
+npm run build    # writes out/
 npm run verify
 ```
