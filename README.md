@@ -4,7 +4,9 @@
 
 PyTorch package: a count VAE with optional Momentum Contrast and optional Neural ODE heads for single-cell embeddings.
 
-The page https://peterponyu.github.io/MoCoO/ shows how the package works, how to install it and what comes out. It is plain HTML in `docs/`. There is no article yet, and the page has no results.
+The page https://peterponyu.github.io/MoCoO/ shows how the package works, how to install it and what comes out. It is plain HTML in `docs/`. The page has no results; they are in the preprint:
+
+> Fu Z. *MoCoO: Momentum Contrast ODE-Regularized VAE for Single-Cell Trajectory Inference and Representation Learning*. bioRxiv preprint (2026). [doi:10.64898/2026.03.27.714791](https://doi.org/10.64898/2026.03.27.714791)
 
 ---
 
