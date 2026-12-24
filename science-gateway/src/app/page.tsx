@@ -12,7 +12,7 @@ export default function HomePage() {
 
       <p className="mt-4 text-[15px] leading-6 text-stone-600">
         PyPI name <code className="font-mono text-ink">{SITE.packageName}</code>, version{' '}
-        {SITE.packageVersion}. License MIT. Optional ODE heads are an API, not a trajectory proof.
+        {SITE.packageVersion}. License MIT. The ODE head is optional.
       </p>
 
       <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
@@ -28,7 +28,7 @@ export default function HomePage() {
         <h2 className="font-display text-2xl text-ink">What the package provides</h2>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-[16px] leading-7 text-stone-700">
           <li>Count VAE with MSE, NB, ZINB, Poisson, and ZIP likelihoods</li>
-          <li>Optional Neural ODE head (API only)</li>
+          <li>Optional Neural ODE head</li>
           <li>Optional Momentum Contrast on augmented views</li>
           <li>Information bottleneck (<code className="font-mono">latent_dim</code> → <code className="font-mono">i_dim</code>)</li>
           <li>Optional disentanglement losses (DIP-VAE, β-TC-VAE, InfoVAE)</li>
@@ -68,15 +68,6 @@ adata.obsm['X_mocoo'] = model.get_latent()`}</code>
             API
           </Link>
           .
-        </p>
-      </section>
-
-      <section className="mt-12 border-t border-stone-300 pt-8">
-        <h2 className="font-display text-2xl text-ink">This page</h2>
-        <p className="mt-4 text-[16px] leading-7 text-stone-700">
-          GitHub Pages for this repository is a code index. It does not host a results gallery,
-          metric tables, or manuscript figures. Old paths stay as short notes so bookmarks do not
-          break.
         </p>
       </section>
     </div>

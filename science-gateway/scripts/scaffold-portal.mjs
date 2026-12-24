@@ -157,7 +157,7 @@ import { RESULTS_FIGURES } from '@/lib/site';
 export default function ResultsPage() {
   return (
     <PageShell title="Results" kicker="Primary outcomes">
-      <p>Primary outcomes and figure panels — labeled as results, not a generic figures dump.</p>
+      <p>Results and figures.</p>
       <div className="mt-8 grid gap-8">
         {RESULTS_FIGURES.map((fig) => (
           <FigurePanel key={fig.src} src={fig.src} alt={fig.alt} caption={fig.caption} />
@@ -196,7 +196,7 @@ import { EVIDENCE_TILES } from '@/lib/site';
 export default function EvidencePage() {
   return (
     <PageShell title="Evidence" kicker="Metrics and controls">
-      <p>Verifier-gated numerals and negative controls supporting the primary claim.</p>
+      <p>Metrics and controls.</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         {EVIDENCE_TILES.map((tile) => (
           <StatTile key={tile.label} value={tile.value} label={tile.label} />
@@ -215,7 +215,7 @@ import { CLAIMS } from '@/lib/site';
 
 export default function ClaimsPage() {
   return (
-    <PageShell title="Claims" kicker="Falsifiable statements">
+    <PageShell title="Claims" kicker="Main statements">
       <div className="space-y-6">
         {CLAIMS.map((item) => (
           <article key={item.claim} className="rounded-2xl border border-slate-200 bg-white/80 p-6">

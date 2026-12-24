@@ -5,7 +5,7 @@ export default function ResultsPage() {
   return (
     <PageShell title="API" kicker="Package helpers" pageId="mocoo.pkg.api">
       <p>
-        This path is not a results gallery. It lists helpers exported by the installable package.
+        Functions exported by the package.
       </p>
 
       <section>
@@ -36,8 +36,7 @@ export default function ResultsPage() {
       </section>
 
       <p>
-        ODE helpers are optional API surfaces. They are not presented here as a validated
-        trajectory method.{' '}
+        The ODE functions require <code className="font-mono">use_ode=True</code>.{' '}
         <Link href="/" className="text-rust underline decoration-stone-300 underline-offset-4">
           Package index
         </Link>

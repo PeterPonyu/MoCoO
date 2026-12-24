@@ -6,8 +6,7 @@ export default function MethodsPage() {
   return (
     <PageShell title="Install" kicker="Package mocoo" pageId="mocoo.pkg.install">
       <p>
-        Install from PyPI or from the public GitHub tree. This route used to share a protocol
-        page; it now only documents how to obtain the package.
+        Installation from PyPI or from the GitHub repository.
       </p>
 
       <section>

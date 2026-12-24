@@ -17,10 +17,10 @@ export default function FooterSitemap() {
             API
           </Link>
           <Link href="/evidence" className="hover:text-rust">
-            Scope
+            Package
           </Link>
           <Link href="/claims" className="hover:text-rust">
-            Limits
+            Links
           </Link>
           <a href={SITE.github} className="hover:text-rust">
             GitHub
