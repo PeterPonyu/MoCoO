@@ -2,9 +2,12 @@
 
 **Mo**mentum **Co**ntrast **O**DE-regularized VAE (package name: mocoo)
 
-PyTorch package: a count VAE with optional Momentum Contrast and optional Neural ODE heads for single-cell embeddings.
+PyTorch package for single-cell counts: a variational autoencoder with optional momentum contrast and an optional neural ODE for
+pseudotime and latent directions.
 
-The page https://peterponyu.github.io/MoCoO/ shows how the package works, how to install it and what comes out. It is plain HTML in `docs/`. The page has no results; they are in the preprint:
+Project page with an interactive illustration: <https://peterponyu.github.io/MoCoO/>
+
+Preprint:
 
 > Fu Z. *MoCoO: Momentum Contrast ODE-Regularized VAE for Single-Cell Trajectory Inference and Representation Learning*. bioRxiv preprint (2026). [doi:10.64898/2026.03.27.714791](https://doi.org/10.64898/2026.03.27.714791)
 
@@ -13,8 +16,8 @@ The page https://peterponyu.github.io/MoCoO/ shows how the package works, how to
 ## Components
 
 - Count VAE with MSE, NB, ZINB, Poisson, ZIP likelihoods
-- Optional Neural ODE head (API; not a validated trajectory proof)
-- Optional Momentum Contrast (MoCo) on augmented views
+- Optional neural ODE for pseudotime and latent directions
+- Optional momentum contrast (MoCo) on augmented views
 - Information bottleneck (`latent_dim` → `i_dim`)
 - Optional disentanglement losses (DIP-VAE, β-TC-VAE, InfoVAE)
 - Vector-field export for RNA-velocity plots

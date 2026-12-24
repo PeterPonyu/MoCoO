@@ -159,7 +159,7 @@ manuscript/
 latex/
 docs/ARTICLE_PLAN.tex
 
-# --- security-audit: secrets, agent state, clinical/bulk data ---
+# secrets, local state, bulk data
 .env
 secrets.env
 credentials.json

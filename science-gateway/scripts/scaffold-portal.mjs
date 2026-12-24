@@ -368,7 +368,7 @@ writeFileSync(
   join(targetDir, 'README.md'),
   `# ${cfg.slug}
 
-Science gateway (Next.js static export) for unpublished results.
+Next.js app of the project page (static export).
 
 - Live: ${cfg.siteUrl}
 - IA: Home / Results / Methods / Evidence / Claims
