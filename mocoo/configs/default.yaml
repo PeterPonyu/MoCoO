@@ -1,0 +1,217 @@
+# =============================================================================
+# MoCoO Default Experiment Configuration
+# =============================================================================
+#
+# Canonical hyperparameters for the MoCoO ablation study.
+# Source of truth: 150-epoch cross-dataset results (FIGURES.md).
+#
+# This file defines:
+#   1. Shared hyperparameters used by ALL model configurations
+#   2. MoCo-specific parameters (queue, temperature, momentum)
+#   3. Training schedule (epochs, early stopping, validation)
+#   4. Dataset registry with paths relative to MOCOO_DATA_DIR
+#   5. The 6 ablation configurations (VAE through Full)
+#
+# YAML anchors (&name) and aliases (*name) are used to avoid repetition.
+# Override individual values by merging a separate YAML or passing kwargs.
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# Shared model hyperparameters (constant across all 6 configurations)
+# -----------------------------------------------------------------------------
+shared: &shared
+  latent_dim: 10         # Latent space dimensionality
+  hidden_dim: 128        # Hidden layer width in encoder/decoder
+  i_dim: 2               # Bottleneck / integration state dimensionality
+  lr: 1.0e-4            # Adam learning rate
+  batch_size: 128        # Training mini-batch size
+  beta: 1.0             # KL divergence weight
+  recon: 1.0            # Reconstruction loss weight
+  loss_mode: "nb"       # Likelihood: "nb" (negative binomial) or "zinb"
+  random_seed: 42        # Global random seed for reproducibility
+  train_size: 0.7        # Fraction of data for training
+  val_size: 0.15         # Fraction of data for validation
+  test_size: 0.15        # Fraction of data for held-out test
+
+
+# -----------------------------------------------------------------------------
+# MoCo contrastive learning parameters
+# -----------------------------------------------------------------------------
+moco: &moco
+  moco_K: 4096           # Queue size (number of negative keys)
+  moco_T: 0.2            # Temperature for InfoNCE softmax
+  moco_m: 0.999          # Momentum coefficient for key encoder EMA update
+  n_prototypes: 12       # Number of prototypes for prototype-contrastive loss
+
+
+# -----------------------------------------------------------------------------
+# Loss weights for ODE and contrastive components
+# -----------------------------------------------------------------------------
+# These weights use the untuned baseline requested for the next training run.
+#
+# ODE regularization weights (must sum to 1.0):
+#   vae_reg + ode_reg = 1.0
+#   vae_reg=0.5 and ode_reg=0.5 give equal weight to both paths.
+#
+# MoCo and prototype weights are kept at the unfine-tuned baseline of 1.0.
+loss_weights:
+  vae_reg: 0.5           # VAE loss fraction (in VAE+ODE split)
+  ode_reg: 0.5           # ODE loss fraction (in VAE+ODE split)
+  moco_weight_with_ode: 1.0     # MoCo weight when ODE is enabled
+  moco_weight_without_ode: 1.0  # MoCo weight when ODE is disabled
+  proto_weight: 1.0      # Prototype contrastive loss weight
+
+
+# -----------------------------------------------------------------------------
+# Phase-2: Latent Flow Matching
+# -----------------------------------------------------------------------------
+# Trains a conditional velocity network v_θ(z_t, t) on frozen encoder
+# posterior means.  Three inference modes:
+#   sample  — generate new cells from N(0,I) (t: 0→1)
+#   refine  — partially corrupt real latent, integrate back (t_start→1)
+#   smooth  — light corruption + short integration (t_start≈0.9)
+flow_matching:
+  fm_epochs: 200         # Phase-2 training epochs
+  fm_lr: 1.0e-3          # Velocity network learning rate
+  fm_hidden_dim: 128     # Hidden layer width
+  fm_steps: 100          # Euler integration steps for inference
+  fm_t_start: 0.9        # Default flow-start time for refinement
+
+
+# -----------------------------------------------------------------------------
+# Training schedule
+# -----------------------------------------------------------------------------
+training: &training
+  epochs: 400            # Maximum training epochs
+  patience: 60           # Early stopping patience (epochs without val improvement)
+  val_every: 5           # Validate every N epochs
+
+
+# -----------------------------------------------------------------------------
+# Dataset definitions
+# -----------------------------------------------------------------------------
+# Paths are relative to the MOCOO_DATA_DIR environment variable.
+# If MOCOO_DATA_DIR is not set, falls back to the default base path.
+#
+# Each dataset specifies:
+#   path            - h5ad file path relative to MOCOO_DATA_DIR
+#   cell_type_col   - obs column containing cell-type labels
+#   batch_col       - obs column containing batch labels (null if none)
+#   max_cells       - default subsampling cap for benchmarks
+#   hvg             - number of highly variable genes to select
+# -----------------------------------------------------------------------------
+datasets:
+  IRALL:
+    path: "LAB/scRL/IRALL.h5ad"
+    cell_type_col: "cell_type"
+    batch_col: "batch"
+    description: "Mouse haematopoiesis time-series (d0-d30)"
+    max_cells: 3000
+    hvg: 3000
+  dentate:
+    path: "vGAE_LAB/data/dentate.h5ad"
+    cell_type_col: "Clusters"
+    batch_col: null
+    description: "Mouse dentate gyrus neurogenesis"
+    max_cells: 3000
+    hvg: 3000
+  endo:
+    path: "vGAE_LAB/data/endo.h5ad"
+    cell_type_col: "clusters_fine"
+    batch_col: "day"
+    description: "Mouse endocrine pancreas development"
+    max_cells: 2500
+    hvg: 3000
+  paul:
+    path: "LAB/data/paul.h5ad"
+    cell_type_col: "paul15_clusters"
+    batch_col: null
+    description: "Mouse myeloid/erythroid progenitor differentiation (Paul et al. 2015)"
+    max_cells: 2700
+    hvg: 3000
+  spinoids:
+    path: "LAB/data/spinoids.h5ad"
+    cell_type_col: "annotation"
+    batch_col: null
+    description: "Human spinal cord organoid development"
+    max_cells: 3000
+    hvg: 3000
+
+
+# -----------------------------------------------------------------------------
+# Model configurations for the 6-way ablation study
+# -----------------------------------------------------------------------------
+# Each configuration merges *shared parameters with its own flags and weights.
+# The keys use_ode, use_moco, use_prototype toggle model components.
+#
+# Configuration summary:
+#   VAE             - Baseline variational autoencoder
+#   VAE+ODE         - VAE with neural ODE dynamics
+#   VAE+MoCo        - VAE with MoCo contrastive learning
+#   VAE+MoCo+Proto  - VAE + MoCo + prototype-contrastive loss
+#   VAE+ODE+MoCo    - VAE + ODE + MoCo (no prototypes)
+#   Full            - All components: VAE + ODE + MoCo + Prototypes
+# -----------------------------------------------------------------------------
+
+# -- Reusable component blocks ------------------------------------------------
+
+_ode_params: &ode_params
+  use_ode: true
+  vae_reg: 0.5
+  ode_reg: 0.5
+
+_moco_params_no_ode: &moco_params_no_ode
+  use_moco: true
+  moco_weight: 1.0
+  moco_T: 0.2
+  moco_K: 4096
+
+_moco_params_with_ode: &moco_params_with_ode
+  use_moco: true
+  moco_weight: 1.0
+  moco_T: 0.2
+  moco_K: 4096
+
+_proto_params: &proto_params
+  use_prototype: true
+  n_prototypes: 12
+  proto_weight: 1.0
+
+
+# -- The 6 ablation configurations -------------------------------------------
+
+configs:
+  VAE:
+    use_ode: false
+    use_moco: false
+    use_prototype: false
+
+  VAE+ODE:
+    <<: *ode_params
+    use_moco: false
+    use_prototype: false
+
+  VAE+MoCo:
+    <<: *moco_params_no_ode
+    use_ode: false
+    use_prototype: false
+
+  VAE+MoCo+Proto:
+    <<: [*moco_params_no_ode, *proto_params]
+    use_ode: false
+    # moco_params_no_ode sets use_moco: true, moco_weight: 1.0
+    # proto_params sets use_prototype: true, n_prototypes: 12, proto_weight: 1.0
+
+  VAE+ODE+MoCo:
+    <<: [*ode_params, *moco_params_with_ode]
+    use_prototype: false
+    # ode_params sets use_ode: true, vae_reg: 0.5, ode_reg: 0.5
+    # moco_params_with_ode sets use_moco: true, moco_weight: 1.0
+
+  Full:
+    <<: [*ode_params, *moco_params_with_ode, *proto_params]
+    # All components enabled:
+    #   use_ode: true, vae_reg: 0.5, ode_reg: 0.5
+    #   use_moco: true, moco_weight: 1.0
+    #   use_prototype: true, n_prototypes: 12, proto_weight: 1.0

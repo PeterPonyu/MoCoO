@@ -1,0 +1,45 @@
+name: Test Package
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04  # newer images have no Python 3.9
+    strategy:
+      matrix:
+        python-version: ['3.9', '3.10', '3.11', '3.12']
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip config set global.timeout 600
+        pip config set global.retries 10
+        pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu --timeout 600
+        pip install torchdiffeq --timeout 600
+        pip install -e ".[dev]" --timeout 600
+
+    - name: Run tests
+      run: |
+        python -m pytest tests/ -v --tb=short --cov=mocoo --cov-report=term-missing
+
+    - name: Check package build
+      run: |
+        pip install build
+        python -m build --sdist --wheel
+        ls -la dist/
+
+    - name: Test import
+      run: |
+        python -c "from mocoo import MoCoO; print('✓ Import successful')"

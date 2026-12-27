@@ -1,0 +1,55 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Validate static docs
+        run: |
+          set -euo pipefail
+          test -f docs/index.html
+          test -f docs/.nojekyll
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          root = Path("docs")
+          pages = list(root.rglob("*.html"))
+          for address in ("results", "methods", "evidence", "claims"):
+              assert (root / address / "index.html").is_file(), f"missing: {address}/"
+          for page in pages:
+              assert not re.search(r"/home/[a-z]|/Users/[a-z]", page.read_text(encoding="utf-8")), f"local path in {page}"
+          print(f"ok: {len(pages)} pages")
+          PY
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: docs
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

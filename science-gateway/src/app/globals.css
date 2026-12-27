@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #f3efe4;
+  --ink: #1c1917;
+  --ink-2: #44403c;
+  --rule: #d6d0c4;
+  --rust: #9a3412;
+  --rust-deep: #7c2d12;
+  --font-serif: Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif;
+  --font-sans: ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x: clip;
+    min-width: 0;
+    border-left: 8px solid var(--rust);
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-serif);
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
