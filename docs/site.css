@@ -1,4 +1,4 @@
-/* The page around the drawing: the same in MoCoO, PanODE-DPMM, PanODE-Topic and scMetaIntel-Hub. Colours, type and most parts come from family.css.
+/* The page around the drawing: the same in MoCoO, PanODE-DPMM and PanODE-Topic. Colours, type and most parts come from family.css.
    The second half of this file belongs to the drawing of this site. */
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(24px,4vw,60px)}
 .top>.f-head-block{display:contents}
